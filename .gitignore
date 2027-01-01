@@ -1,0 +1,26 @@
+# Secrets
+.env
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# Modèles lourds
+*.pth
+*.pt
+*.bin
+*.safetensors
+*.onnx
+
+# Données et résultats générés
+data/
+results/
+uploads/
+kaggle_upload/
+
+# OS
+.DS_Store
+Thumbs.db

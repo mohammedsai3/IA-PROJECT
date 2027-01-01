@@ -67,7 +67,7 @@ Tu es responsable de tout ce qui concerne l'image : les données, les deux modè
 
 - **Aller sur Kaggle** (https://www.kaggle.com) : chercher « TrashNet », télécharger le jeu. Créer un compte gratuit. Utiliser le GPU gratuit pour l'entraînement (C2 : noter la durée d'exécution).
 - **Aller sur Google Colab** (https://colab.research.google.com) si Kaggle est lent. GPU gratuit aussi.
-- **Aller sur le site TACO** (https://tacodataset.org) : lire la licence, télécharger les annotations, choisir 100 objets.
+- **Télécharger TACO** : si https://tacodataset.org ne marche pas, utilise https://www.kaggle.com/datasets/mattzhou/taco-coco ou https://huggingface.co/datasets/Zesky665/TACO (`COCO_format.zip`). Lire la licence, mettre `annotations.json` dans `data/taco/` et les images dans `data/taco/images/`, puis choisir 100 objets.
 - **Lire la licence MIT de TrashNet** dans le dépôt d'origine et la noter dans le rapport.
 - **Prendre 20 photos** avec ton téléphone pour les images « doute » (floues, hors sujet, plusieurs objets). Aucune donnée personnelle visible.
 - **Rédiger la partie Vision du rapport** : choix des modèles, tableau comparatif, analyse d'au moins 10 erreurs, limites.
