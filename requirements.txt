@@ -4,3 +4,4 @@ numpy>=1.26
 pillow>=10.0
 matplotlib>=3.8
 pytest>=8.0
+pypdfium2==5.15.2
