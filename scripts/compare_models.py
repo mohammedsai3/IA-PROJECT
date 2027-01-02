@@ -34,17 +34,20 @@ def main():
             "accuracy": r.get("accuracy", 0.0),
             "erreurs": r.get("nb_erreurs", 0),
             "verre_plastique": r.get("verre_plastique", 0),
+            "doute": r.get("doute", {}),
         })
 
     lines = [
-        "| Modèle | F1 macro (test) | Objectif | Objectif atteint | Accuracy | Erreurs | Confusions verre<->plastique |",
-        "|---|---|---|---|---|---|---|",
+        "| Modèle | F1 macro (test) | Objectif | Objectif atteint | Accuracy | Erreurs | Confusions verre<->plastique | Doute signalé |",
+        "|---|---|---|---|---|---|---|---|",
     ]
     for r in rows:
+        d = r["doute"]
+        doute_txt = f"{d['signalees']}/{d['total']}" if d.get("total") else "-"
         lines.append(
             f"| {r['modele']} | {r['f1_macro']:.3f} | {r['objectif']:.2f} | "
             f"{'oui' if r['f1_atteint'] else 'non'} | {r['accuracy']:.3f} | "
-            f"{r['erreurs']} | {r['verre_plastique']} |"
+            f"{r['erreurs']} | {r['verre_plastique']} | {doute_txt} |"
         )
     table = "\n".join(lines)
     out = results_dir / "comparaison.md"

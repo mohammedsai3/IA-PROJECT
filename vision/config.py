@@ -25,6 +25,10 @@ STD = [0.229, 0.224, 0.225]
 
 # Seuil de doute (F4). Choisi sur la validation, JAMAIS sur le jeu de test.
 DOUBT_THRESHOLD = 0.60
+
+# Part des images de validation refusées (doute) pour calibrer les seuils par modèle.
+# 0.20 = 20 % des images de validation partent en doute.
+DOUBT_CALIBRATION_RATE = 0.20
 DOUBT_MESSAGE = "Confiance faible : montrez une vue du logo ou de la matière."
 
 # Objectifs du cahier des charges.

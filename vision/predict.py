@@ -30,20 +30,23 @@ def doubt_summary(
     probs: np.ndarray,
     classes: list[str] | None = None,
     threshold: float = config.DOUBT_THRESHOLD,
+    margin_threshold: float | None = None,
 ) -> dict:
     """Transforme des probabilités en réponse JSON pour l'agent.
 
     - matiere : la classe la plus probable
     - confiance : son score
     - top3 : les 3 classes les plus probables avec leur score
-    - doute : True si la confiance est sous le seuil
+    - doute : True si la confiance est sous le seuil, ou si la marge
+      (1re classe - 2e classe) est sous margin_threshold (si donné)
     """
     classes = classes or config.CLASSES
     probs = np.asarray(probs, dtype=np.float64)
     order = np.argsort(probs)[::-1]
     top3 = [[classes[int(i)], round(float(probs[i]), 4)] for i in order[:3]]
     conf = float(probs[order[0]])
-    doubt = conf < threshold
+    margin = conf - float(probs[order[1]])
+    doubt = conf < threshold or (margin_threshold is not None and margin < margin_threshold)
     return {
         "matiere": classes[int(order[0])],
         "confiance": round(conf, 4),

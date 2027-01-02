@@ -49,7 +49,33 @@ def evaluate_split(model, records, device="cpu", batch_size=32) -> dict:
     }
 
 
-def evaluate_doute(model, folder, device="cpu", threshold=config.DOUBT_THRESHOLD) -> dict:
+def calibrate_doute(model, val_records, device="cpu",
+                    rate=config.DOUBT_CALIBRATION_RATE, batch_size=32) -> dict:
+    """Calcule les seuils de doute sur la validation (jamais sur les photos doute).
+
+    On refuse `rate` des images de validation (20 % par défaut) : seuil sur la
+    confiance (probabilité max) et seuil sur la marge (1re - 2e probabilité).
+    """
+    ds = TrashDataset(val_records, get_transforms(False))
+    loader = DataLoader(ds, batch_size=batch_size, shuffle=False)
+    model.eval()
+    confs, margins = [], []
+    with torch.no_grad():
+        for x, _ in loader:
+            probs = torch.softmax(model(x.to(device)), dim=1).cpu().numpy()
+            s = np.sort(probs, axis=1)[:, ::-1]
+            confs.extend(s[:, 0].tolist())
+            margins.extend((s[:, 0] - s[:, 1]).tolist())
+    return {
+        "confiance": round(float(np.percentile(confs, rate * 100)), 4),
+        "marge": round(float(np.percentile(margins, rate * 100)), 4),
+        "taux_refus": rate,
+        "n_val": len(confs),
+    }
+
+
+def evaluate_doute(model, folder, device="cpu", threshold=config.DOUBT_THRESHOLD,
+                   margin_threshold=None) -> dict:
     """Compte combien d'images douteuses sont signalées (objectif : >= 14 / 20)."""
     folder = Path(folder)
     files = sorted(
@@ -60,12 +86,16 @@ def evaluate_doute(model, folder, device="cpu", threshold=config.DOUBT_THRESHOLD
     for f in files:
         with Image.open(f) as img:
             probs = predict_probs(model, img.convert("RGB"), device)
-        conf = float(probs.max())
+        s = np.sort(probs)[::-1]
+        conf = float(s[0])
+        marge = float(s[0] - s[1])
+        signalee = conf < threshold or (margin_threshold is not None and marge < margin_threshold)
         rows.append({
             "image": str(f),
             "matiere": config.CLASSES[int(probs.argmax())],
             "confiance": round(conf, 4),
-            "signalee": bool(conf < threshold),
+            "marge": round(marge, 4),
+            "signalee": bool(signalee),
         })
     signalees = sum(1 for r in rows if r["signalee"])
     return {
@@ -74,6 +104,7 @@ def evaluate_doute(model, folder, device="cpu", threshold=config.DOUBT_THRESHOLD
         "objectif": config.TARGET_DOUTE_SIGNALEES,
         "atteint": signalees >= config.TARGET_DOUTE_SIGNALEES,
         "seuil": threshold,
+        "seuil_marge": margin_threshold,
         "details": rows,
     }
 
@@ -83,7 +114,8 @@ def main():
     parser.add_argument("--checkpoint", required=True)
     parser.add_argument("--split", default=str(config.SPLIT_DIR / "split.json"))
     parser.add_argument("--doute-dir", default=None)
-    parser.add_argument("--threshold", type=float, default=config.DOUBT_THRESHOLD)
+    parser.add_argument("--threshold", type=float, default=None,
+                        help="Seuil de confiance fixe. Par défaut : seuils calibrés sur la validation.")
     parser.add_argument("--out", default=None)
     args = parser.parse_args()
 
@@ -98,7 +130,7 @@ def main():
     probs, y_true, y_pred = res.pop("probs"), res["y_true"].tolist(), res["y_pred"].tolist()
     res.pop("y_true"), res.pop("y_pred")
     res["modele"] = ckpt.get("architecture")
-    res["seuil_doute"] = args.threshold
+    res["seuil_doute"] = args.threshold or config.DOUBT_THRESHOLD
     res["objectif_f1"] = (
         config.TARGET_F1_CNN if ckpt.get("architecture") == "cnn" else config.TARGET_F1_PRETRAINED
     )
@@ -124,7 +156,14 @@ def main():
     res["verre_plastique"] = int(cm[i_verre, i_plastique] + cm[i_plastique, i_verre])
 
     if args.doute_dir:
-        res["doute"] = evaluate_doute(model, args.doute_dir, device, args.threshold)
+        if args.threshold is None:
+            seuils = calibrate_doute(model, split["val"], device)
+            res["doute"] = evaluate_doute(model, args.doute_dir, device,
+                                          seuils["confiance"], seuils["marge"])
+            res["doute"]["seuils"] = seuils
+            res["seuil_doute"] = seuils["confiance"]
+        else:
+            res["doute"] = evaluate_doute(model, args.doute_dir, device, args.threshold)
 
     out_path = Path(args.out) if args.out else config.RESULTS_DIR / f"eval_{ckpt.get('architecture')}.json"
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -136,6 +175,11 @@ def main():
     print(f"Accuracy = {res['accuracy']:.3f} | erreurs = {res['nb_erreurs']} | verre<->plastique = {res['verre_plastique']}")
     if "doute" in res:
         d = res["doute"]
+        if "seuils" in d:
+            s = d["seuils"]
+            print(f"Seuils doute calibrés sur {s['n_val']} images de validation "
+                  f"({int(round(s['taux_refus'] * 100))} % de refus) : "
+                  f"confiance < {s['confiance']} ou marge < {s['marge']}")
         print(f"Doute signalé : {d['signalees']}/{d['total']} (objectif {d['objectif']} -> "
               f"{'OK' if d['atteint'] else 'NON ATTEINT'})")
     print(f"Résultats : {out_path}")
