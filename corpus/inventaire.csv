@@ -1,2 +1,6 @@
 id,titre,organisme,pays,date,lien,licence,matieres,pages_utiles
 doc01,"Loi n° 28-00 relative à la gestion des déchets et à leur élimination",Royaume du Maroc,Maroc,2006-11-22,https://www.sante.gov.ma/Reglementation/GESTIONETELIMINATIONDESDECHETS/28-00.pdf,à vérifier,général;dangereux,1-27
+doc02,"Guide du tri - Édition 2024",Ville de Paris,France,2024-05,https://cdn.paris.fr/paris/2024/06/28/guidedutri-2024-web_compressed-1l0K.pdf,à vérifier,verre;papier;carton;plastique;métal;autres;dangereux,2-5
+doc03,"Que faire de mes déchets - Produits",ADEME,France,2025-11-18,https://data.ademe.fr/datasets/que-faire-de-mes-dechets-produits,Licence Ouverte,verre;papier;carton;plastique;métal;autres;dangereux,fiches
+doc04,"Guide du tri des déchets - Édition 2026",Communauté de communes Entre Saône et Grosne,France,2026,https://www.cc-entresaoneetgrosne.fr/pole-gestion-et-prevention-des-d%C3%A9chets/le-tri-des-d%C3%A9chets/,à vérifier,verre;papier;carton;plastique;métal;autres;dangereux,2-8
+doc05,"Les produits et déchets dangereux",ADEME,France,2015-05,https://www.agglo-saint-louis.fr/wp-content/uploads/2016/08/guide-pratique-produits-et-dechets-dangereux.pdf,à vérifier,dangereux,2-16
