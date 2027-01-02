@@ -24,3 +24,6 @@ kaggle_upload/
 # OS
 .DS_Store
 Thumbs.db
+
+# PDF du corpus
+corpus/pdf/
