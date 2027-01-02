@@ -50,12 +50,14 @@ def evaluate_split(model, records, device="cpu", batch_size=32) -> dict:
 
 
 def calibrate_doute(model, val_records, device="cpu",
-                    rate=config.DOUBT_CALIBRATION_RATE, batch_size=32) -> dict:
+                    rate=None, batch_size=32) -> dict:
     """Calcule les seuils de doute sur la validation (jamais sur les photos doute).
 
     On refuse `rate` des images de validation (20 % par défaut) : seuil sur la
     confiance (probabilité max) et seuil sur la marge (1re - 2e probabilité).
     """
+    if rate is None:
+        rate = config.DOUBT_CALIBRATION_RATE
     ds = TrashDataset(val_records, get_transforms(False))
     loader = DataLoader(ds, batch_size=batch_size, shuffle=False)
     model.eval()
@@ -157,7 +159,9 @@ def main():
 
     if args.doute_dir:
         if args.threshold is None:
-            seuils = calibrate_doute(model, split["val"], device)
+            arch = ckpt.get("architecture")
+            rate = config.DOUBT_CALIBRATION_RATE_BY_MODEL.get(arch, config.DOUBT_CALIBRATION_RATE)
+            seuils = calibrate_doute(model, split["val"], device, rate=rate)
             res["doute"] = evaluate_doute(model, args.doute_dir, device,
                                           seuils["confiance"], seuils["marge"])
             res["doute"]["seuils"] = seuils

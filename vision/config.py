@@ -29,6 +29,9 @@ DOUBT_THRESHOLD = 0.60
 # Part des images de validation refusées (doute) pour calibrer les seuils par modèle.
 # 0.20 = 20 % des images de validation partent en doute.
 DOUBT_CALIBRATION_RATE = 0.20
+# Taux par modèle : le CNN (modèle faible) refuse plus d'images pour signaler plus de doutes.
+# CNN : 40 % (à 20 % il ne signalait que 8/20 photos doute, objectif 14).
+DOUBT_CALIBRATION_RATE_BY_MODEL = {"cnn": 0.40, "resnet18": 0.20}
 DOUBT_MESSAGE = "Confiance faible : montrez une vue du logo ou de la matière."
 
 # Objectifs du cahier des charges.
